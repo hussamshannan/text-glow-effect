@@ -1,5 +1,5 @@
 import { DEFAULTS, PALETTES, TextGlow } from '../dist/index.js';
-import { COUNT as FRAMES, frames, last } from './frames.js';
+import { COUNT as FRAMES, ending, last } from './end.js';
 
 const $ = (id) => document.getElementById(id);
 const hold = (n, low, high) => Math.min(high, Math.max(low, n));
@@ -164,9 +164,9 @@ addEventListener('wheel', (e) => {
   if (!calm.matches) idle = setTimeout(release, 160);
 }, { passive: false });
 
-/* ---- After the last words comes the end: all frames of the effect in one picture ---- */
-const end = frames({ glow, rest: () => glow.render((head - scene) * last(glow)), start: () => play(0) });
-$('frames').onclick = () => { still(); move(scene + LAST); end.show(true); };
+/* ---- After the last words comes the last page, with the name of the maker ---- */
+const end = ending({ start: () => play(0) });
+$('code').onclick = () => { still(); move(scene + LAST); end.show(true); };
 let over = 0; // how far a new scroll has gone past the last words, or back from the end
 let lastWheel = 0;
 function past(delta) {
@@ -284,7 +284,7 @@ addEventListener('pointermove', (e) => {
   $('hover').style.transform = `translate(${Math.min(e.clientX, innerWidth - 100)}px, ${e.clientY}px)`;
 });
 addEventListener('keydown', (e) => {
-  if (end.open) { if (e.key === 'Escape') { end.show(false); $('frames').focus(); } return; }
+  if (end.open) { if (e.key === 'Escape') { end.show(false); $('code').focus(); } return; }
   if (e.key === 'Escape') { if (!$('panel').hidden) toggle(false); else if (full) screen(false); return; }
   if (/^(INPUT|SELECT)$/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') void next();

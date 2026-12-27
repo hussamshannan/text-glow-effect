@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const here = (path) => new URL(path, import.meta.url);
 const version = (path) => `${path}?v=${createHash('sha256').update(readFileSync(here(path))).digest('hex').slice(0, 8)}`;
-const modules = ['../dist/index.js', '../dist/shaders.js', '../dist/reference.js', './frames.js'];
+const modules = ['../dist/index.js', '../dist/shaders.js', '../dist/reference.js', './end.js'];
 const map = JSON.stringify({ imports: Object.fromEntries(modules.map((path) => [path, version(path)])) });
 
 const page = readFileSync(here('index.html'), 'utf8')

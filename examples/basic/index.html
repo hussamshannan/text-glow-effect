@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>text-glow-effect: the smallest page</title>
+<style>
+  body { margin: 0; background: #fff; }
+  #words { display: block; width: 100%; height: 100vh; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="words" role="img" aria-label="Hello 👋"></canvas>
+<script type="module">
+  import { TextGlow } from '../../dist/index.js'; // in your project: from 'text-glow-effect'
+
+  const canvas = document.getElementById('words');
+  const glow = new TextGlow(canvas, { text: 'Hello 👋', background: 'transparent', color: '#000000', fit: 0.6, blur: 9, feather: 85 });
+
+  const play = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? glow.render(glow.get().seconds) : glow.play());
+  play();
+  canvas.onclick = play;
+</script>
+</body>
+</html>

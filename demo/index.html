@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text glow effect demo</title>
+<meta name="description" content="A wave of light that writes your words. Try it, type your own words and tweak it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Lalezar&family=Black+Han+Sans&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&family=Pacifico&family=Rozha+One&family=Shippori+Mincho:wght@700&family=Unbounded:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="full day loading">
+<div id="room" aria-hidden="true"></div>
+<h1 class="sr">Text glow effect</h1>
+<div id="film"><canvas id="stage" role="img" aria-label="Hello"></canvas></div>
+<div id="hover" aria-hidden="true"></div>
+
+<header>
+  <strong>Text glow</strong>
+  <p><span class="wide">A wave of light that writes your words.<br></span><span class="fine">Scroll, drag the ruler or click the picture.</span><span class="touch">Swipe or tap the picture.</span></p>
+  <div class="menu">
+    <button id="tweak" aria-expanded="false" aria-controls="panel">Tweak</button>
+    <button id="type" class="wide">Type your words</button>
+    <a class="wide" href="https://hussamshannan.github.io/depth-map-transition/demo/">Depth transition</a>
+    <a href="https://hussam-shannan.dev">Portfolio</a>
+  </div>
+</header>
+
+<div id="ruler">
+  <canvas id="ticks" aria-hidden="true"></canvas>
+  <input id="scrub" type="range" min="0" max="720" step="0.05" value="0" aria-label="Move through the words, frame by frame">
+  <nav id="nav" aria-label="Words"></nav>
+</div>
+
+<footer>
+  <small id="note" role="status"></small>
+  <div class="acts">
+    <button id="replay">Replay</button>
+    <button id="slow" class="wide" aria-pressed="false">Slow motion</button>
+    <button id="full">Smaller</button>
+    <button id="frames" aria-expanded="false" aria-controls="end">90 frames</button>
+  </div>
+  <output id="frame" class="wide"></output>
+</footer>
+
+<section id="end" aria-label="All 90 frames">
+  <div class="head">
+    <h2>90 frames</h2>
+    <p>The whole effect in one picture. <span class="fine">Move over it</span><span class="touch">Slide over it</span> to see one frame at a time.</p>
+  </div>
+  <div class="strip">
+    <canvas id="strip" aria-hidden="true"></canvas>
+    <input id="strip-range" type="range" min="1" max="90" value="1" aria-label="Look at one frame">
+  </div>
+  <div class="marks" aria-hidden="true"><i></i><span>Dark<br>0 s</span><span>The light is gone<br><b id="strip-gone"></b></span><span>The end<br><b id="strip-end"></b></span><output id="strip-now"></output></div>
+  <div class="foot">
+    <span>Made by Hussam Shannan</span>
+    <div><a href="https://hussam-shannan.dev">Portfolio</a><a href="https://www.linkedin.com/in/hussam-shannan">LinkedIn</a><a href="https://hussamshannan.github.io/depth-map-transition/demo/">Depth transition</a></div>
+    <button id="end-close">Back</button>
+    <button id="end-start">To the start</button>
+  </div>
+</section>
+
+<aside id="panel" aria-label="Tweak the effect" hidden>
+  <div class="acts">
+    <button id="reset">Reset</button>
+    <button id="copy" class="wide">Copy settings</button>
+    <button id="close">Close</button>
+  </div>
+  <div id="rows"></div>
+</aside>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

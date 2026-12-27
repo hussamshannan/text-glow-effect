@@ -1,0 +1,30 @@
+{
+  "name": "text-glow-effect",
+  "version": "0.1.0",
+  "description": "A wave of light that writes your words. A WebGL text effect for any font, any language and emoji, with React and Next.js support.",
+  "license": "MIT",
+  "author": "Hussam Shannan (https://hussam-shannan.dev)",
+  "homepage": "https://hussamshannan.github.io/text-glow-effect/",
+  "repository": { "type": "git", "url": "git+https://github.com/hussamshannan/text-glow-effect.git" },
+  "keywords": ["webgl", "text-effect", "text-animation", "glow", "shader", "react", "nextjs", "animation"],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./react": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "prompt.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test",
+    "demo": "npm run build && node examples/serve.mjs"
+  },
+  "peerDependencies": { "react": ">=18" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "devDependencies": { "@types/react": "^19.0.0", "react": "^19.0.0", "typescript": "^5.6.0" }
+}

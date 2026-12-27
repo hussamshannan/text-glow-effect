@@ -100,9 +100,10 @@ export declare class TextGlow {
     private assign;
     /** A web font can arrive later than the first frame. Then the words are drawn again. */
     private fetchFont;
-    /** Play from the start, or from `from` seconds. Resolves with true at the end, or false if something else took over. */
-    play({ from, speed, onFrame }?: {
+    /** Play from the start, or from `from` to `to` seconds. Resolves with true at the end, or false if something else took over. */
+    play({ from, to, speed, onFrame }?: {
         from?: number;
+        to?: number;
         speed?: number;
         onFrame?: (time: number) => void;
     }): Promise<boolean>;

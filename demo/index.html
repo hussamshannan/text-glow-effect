@@ -6,8 +6,8 @@
 <title>Text glow effect demo</title>
 <meta name="description" content="A wave of light that writes your words. Try it, type your own words and tweak it.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Lalezar&family=Black+Han+Sans&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&family=Pacifico&family=Rozha+One&family=Shippori+Mincho:wght@700&family=Unbounded:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=61aecbab">
-<script type="importmap">{"imports":{"../dist/index.js":"../dist/index.js?v=cbb9ecd3","../dist/shaders.js":"../dist/shaders.js?v=7d31c9d3","../dist/reference.js":"../dist/reference.js?v=8781e12f","./frames.js":"./frames.js?v=ecbe45bd"}}</script>
+<link rel="stylesheet" href="style.css?v=8aed51d0">
+<script type="importmap">{"imports":{"../dist/index.js":"../dist/index.js?v=4ca0ec3b","../dist/shaders.js":"../dist/shaders.js?v=7d31c9d3","../dist/reference.js":"../dist/reference.js?v=8781e12f","./frames.js":"./frames.js?v=2f66d771"}}</script>
 </head>
 <body class="day loading">
 <h1 class="sr">Text glow effect</h1>
@@ -37,21 +37,21 @@
     <button id="replay">Replay</button>
     <button id="slow" class="wide" aria-pressed="false">Slow motion</button>
     <button id="full">Full screen</button>
-    <button id="frames" aria-expanded="false" aria-controls="end">90 frames</button>
+    <button id="frames" aria-expanded="false" aria-controls="end">60 frames</button>
   </div>
   <output id="frame" class="wide"></output>
 </footer>
 
-<section id="end" aria-label="All 90 frames">
+<section id="end" aria-label="All 60 frames">
   <div class="head">
-    <h2>90 frames</h2>
+    <h2>60 frames</h2>
     <p>The whole effect in one picture. <span class="fine">Move over it</span><span class="touch">Slide over it</span> to see one frame at a time.</p>
   </div>
   <div class="strip">
     <canvas id="strip" aria-hidden="true"></canvas>
-    <input id="strip-range" type="range" min="1" max="90" value="1" aria-label="Look at one frame">
+    <input id="strip-range" type="range" min="1" max="60" value="1" aria-label="Look at one frame">
   </div>
-  <div class="marks" aria-hidden="true"><i></i><span>Dark<br>0 s</span><span>The light is gone<br><b id="strip-gone"></b></span><span>The end<br><b id="strip-end"></b></span><output id="strip-now"></output></div>
+  <div class="marks" aria-hidden="true"><i></i><span>Empty<br>0 s</span><span>The light is gone<br><b id="strip-gone"></b></span><span>The end<br><b id="strip-end"></b></span><output id="strip-now"></output></div>
   <div class="foot">
     <span>Made by Hussam Shannan</span>
     <div><a href="https://hussam-shannan.dev">Portfolio</a><a href="https://www.linkedin.com/in/hussam-shannan">LinkedIn</a><a href="https://hussamshannan.github.io/depth-map-transition/demo/">Depth transition</a></div>
@@ -68,6 +68,6 @@
   </div>
   <div id="rows"></div>
 </aside>
-<script type="module" src="demo.js?v=c5b38a02"></script>
+<script type="module" src="demo.js?v=f89787c5"></script>
 </body>
 </html>

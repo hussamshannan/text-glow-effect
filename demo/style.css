@@ -99,7 +99,7 @@ footer small a { color: inherit; }
 .strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .strip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .strip:has(input:focus-visible) { outline: 2px solid currentColor; outline-offset: 4px; }
-.marks { position: relative; height: 66px; margin-top: 10px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, #0000 1px calc((100% - 1px) / 89)) 0 0 / 100% 8px no-repeat; }
+.marks { position: relative; height: 66px; margin-top: 10px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, #0000 1px calc((100% - 1px) / 59)) 0 0 / 100% 8px no-repeat; }
 .marks span { position: absolute; top: 18px; transition: opacity .2s; }
 .marks span b { font-weight: 500; color: var(--soft); }
 .marks span:nth-of-type(2) { left: calc(100% * var(--gone, .6)); }

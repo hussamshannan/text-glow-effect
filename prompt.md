@@ -38,7 +38,7 @@ The defaults were made for 16 letters. Shorter text is drawn larger, so it needs
 // text-glow-effect
 class TextGlow {
   constructor(canvas: HTMLCanvasElement, options?: Options);      // throws without WebGL 2
-  play(o?: { from?: number; speed?: number; onFrame?: (seconds: number) => void }): Promise<boolean>;
+  play(o?: { from?: number; to?: number; speed?: number; onFrame?: (seconds: number) => void }): Promise<boolean>;
   render(seconds?: number): void;                                  // one moment, for scroll or a slider
   stop(): void;
   set(options: Omit<Options, 'maxRatio'>): void;                   // draws the same moment again
@@ -81,6 +81,7 @@ const PALETTES: Record<'original' | 'ember' | 'violet' | 'aurora' | 'rose' | 'se
 The defaults reproduce the original design. Useful answers:
 
 - "Slower" or "faster": `seconds`.
+- "It waits at the end": the original curve has a long slow end. Most words are complete after two thirds: `glow.play({ to: 2 })`.
 - "More glow" or "less glow": `glow`, from 0 to about 0.6. `radius` is how far it reaches.
 - "The letters are too blurry": lower `blur` and `feather` together.
 - "Use our brand": a palette from black at 0, through the brand colours, to white at 1.

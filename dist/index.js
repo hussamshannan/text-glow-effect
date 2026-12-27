@@ -112,8 +112,8 @@ export class TextGlow {
         void document.fonts?.load(name, text).then((faces) => { if (faces.length && this.letters.font === font)
             this.resize(); }, () => { });
     }
-    /** Play from the start, or from `from` seconds. Resolves with true at the end, or false if something else took over. */
-    play({ from = 0, speed = 1, onFrame } = {}) {
+    /** Play from the start, or from `from` to `to` seconds. Resolves with true at the end, or false if something else took over. */
+    play({ from = 0, to = this.settings.seconds, speed = 1, onFrame } = {}) {
         this.stop();
         this.running = true;
         return new Promise((resolve) => {
@@ -121,11 +121,11 @@ export class TextGlow {
             let at = from;
             let last = 0;
             const step = (now) => {
-                at = Math.min(this.settings.seconds, at + (last ? Math.min(now - last, 100) / 1000 : 0) * speed);
+                at = Math.min(to, at + (last ? Math.min(now - last, 100) / 1000 : 0) * speed);
                 last = now;
                 this.render(at);
                 onFrame?.(at);
-                if (at < this.settings.seconds) {
+                if (at < to) {
                     this.loop = requestAnimationFrame(step);
                     return;
                 }

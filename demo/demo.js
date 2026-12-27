@@ -1,5 +1,5 @@
 import { DEFAULTS, PALETTES, TextGlow } from '../dist/index.js';
-import { COUNT as FRAMES, frames } from './frames.js';
+import { COUNT as FRAMES, frames, last } from './frames.js';
 
 const $ = (id) => document.getElementById(id);
 const hold = (n, low, high) => Math.min(high, Math.max(low, n));
@@ -115,7 +115,7 @@ function place() {
 function move(to) {
   head = hold(to, 0, scenes.length - 1e-6);
   choose(Math.floor(head));
-  glow.render((head - scene) * glow.get().seconds);
+  glow.render((head - scene) * last(glow));
   place();
 }
 /** This is all a site needs: glow.play(). The rest moves the ruler along. */
@@ -124,8 +124,8 @@ async function play(i = scene, from = 0) {
   if (calm.matches) { move(i + LAST); return true; }
   move(i + from);
   $('hover').classList.remove('on');
-  const { seconds } = glow.get();
-  return glow.play({ from: from * seconds, speed: slow ? 0.2 : 1, onFrame: (time) => { head = i + Math.min(LAST, time / seconds); place(); } });
+  const seconds = last(glow);
+  return glow.play({ from: from * seconds, to: seconds, speed: slow ? 0.2 : 1, onFrame: (time) => { head = i + Math.min(LAST, time / seconds); place(); } });
 }
 const next = () => play((scene + 1) % scenes.length);
 
@@ -165,7 +165,7 @@ addEventListener('wheel', (e) => {
 }, { passive: false });
 
 /* ---- After the last words comes the end: all frames of the effect in one picture ---- */
-const end = frames({ glow, rest: () => glow.render((head - scene) * glow.get().seconds), start: () => play(0) });
+const end = frames({ glow, rest: () => glow.render((head - scene) * last(glow)), start: () => play(0) });
 $('frames').onclick = () => { still(); move(scene + LAST); end.show(true); };
 let over = 0; // how far a new scroll has gone past the last words, or back from the end
 let lastWheel = 0;

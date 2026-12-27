@@ -140,7 +140,7 @@ requestAnimationFrame(function tick(now) { sky.uniforms.time = [now / 1000]; if 
 
 | | |
 | --- | --- |
-| `play({ from, speed, onFrame })` | Play the effect. Resolves `true` at the end, `false` if something else took over. `speed: 0.2` is slow motion |
+| `play({ from, to, speed, onFrame })` | Play the effect, or a part of it. Resolves `true` at the end, `false` if something else took over. Most words are complete after two thirds, so `to: 2` ends sooner. `speed: 0.2` is slow motion |
 | `render(seconds)` | Draw one moment. For scroll or a slider |
 | `stop()` | Stop where it is |
 | `set(options)`, `get()` | Change or read the settings. The same moment is drawn again |

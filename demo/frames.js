@@ -1,9 +1,19 @@
 /*
- * The end of the demo: all 90 frames in one picture, drawn by the running effect with the settings of the Tweak panel.
+ * The end of the demo: all 60 frames in one picture, drawn by the running effect with the settings of the Tweak panel.
  * Move over it to see one frame large.
  */
 const $ = (id) => document.getElementById(id);
-export const COUNT = 90;
+export const COUNT = 60;
+/**
+ * The last frame, in seconds. The curve of the original has a long slow end in which nothing can be seen any more, so
+ * the demo stops soon after the light has left the words. In a long line it has further to go.
+ */
+export function last(glow) {
+  const { seconds } = glow.get();
+  let end = seconds / 2;
+  while (end < seconds && glow.light(end - seconds / 12).amount > 0) end += seconds / 90; // a little time for its soft edge
+  return Math.min(seconds, end);
+}
 
 /** `rest` puts the stage back to what it showed. */
 export function frames({ glow, rest, start }) {
@@ -16,7 +26,7 @@ export function frames({ glow, rest, start }) {
   let shown = null;
   let open = false;
   const columns = () => (strip.clientWidth < 700 ? 5 : 10);
-  const seconds = (index) => (index / (COUNT - 1)) * glow.get().seconds;
+  const seconds = (index) => (index / (COUNT - 1)) * last(glow);
 
   function fit() {
     const ratio = Math.min(2, devicePixelRatio || 1);
@@ -48,7 +58,7 @@ export function frames({ glow, rest, start }) {
     while (gone > 1 && glow.light(seconds(gone - 1)).amount <= 0) gone--;
     section.style.setProperty('--gone', gone / (COUNT - 1));
     $('strip-gone').textContent = `${seconds(gone).toFixed(2)} s`;
-    $('strip-end').textContent = `${glow.get().seconds.toFixed(2)} s`;
+    $('strip-end').textContent = `${last(glow).toFixed(2)} s`;
   }
   /** Two frames with every screen refresh, so the picture builds up while you look. */
   function build() {

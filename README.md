@@ -2,7 +2,7 @@
 
 A wave of light that writes your words.
 
-![Hello with a waving hand, an Arabic hello with a flame, and Bonjour: a wave of glowing colour runs through the letters and leaves them black, while the emoji keep their own colours](demo/preview.webp)
+![Hello, an Arabic hello and Bonjour: a wave of glowing colour runs through the letters and leaves them black](demo/preview.webp)
 
 A soft band of light runs through the letters. Inside it they blur and glow, and behind it they stand sharp. It works with any web font, in any language, in plain JavaScript, React and Next.js.
 

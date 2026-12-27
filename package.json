@@ -19,7 +19,7 @@
   "files": ["dist", "README.md", "prompt.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node demo/version.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test",
     "demo": "npm run build && node examples/serve.mjs"

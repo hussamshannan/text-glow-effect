@@ -65,8 +65,8 @@ export const DEFAULTS: Readonly<Settings> = {
 const LETTERS: Readonly<Lettering> = { text: REFERENCE.text, font: '"Helvetica Neue", Arimo, Helvetica, Arial, sans-serif', weight: REFERENCE.weight, style: 'normal', tracking: REFERENCE.tracking, kerning: false };
 const GAMMA = 2.39; // the scene gamma written in the project
 const LIGHT = 0.763; // measured on the original video: what one unit of glow strength gives here
-const RTL = /[\u0590-\u08ff\ufb1d-\ufefc]/;
-const JOINED = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufefc]/u; // letters that change with their neighbours
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+const JOINED = /[\u0590-\u109f\u1780-\u17ff\ufb1d-\ufdff\ufe70-\ufefc]/u; // letters that change with their neighbours
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\ufe0f\u20e3]/u;
 /** Split into what a reader sees as one letter: an accent, a flag or a family of emoji stays in one piece. */
 const units = (words: string): string[] => ('Segmenter' in Intl ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(words)].map((one) => one.segment) : EMOJI.test(words) ? [words] : [...words]);

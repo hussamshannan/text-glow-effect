@@ -109,5 +109,5 @@ export function ending({ start }) {
   section.addEventListener('touchstart', (event) => { down = $('touch').contains(event.target) ? null : event.touches[0].clientY; }, { passive: true });
   section.addEventListener('touchmove', (event) => { if (down !== null && event.touches[0].clientY - down > 60) { down = null; show(false); } }, { passive: true });
   section.inert = true;
-  return { show, get open() { return open; } };
+  return { show, get open() { return open; }, get lines() { return lines; } };
 }

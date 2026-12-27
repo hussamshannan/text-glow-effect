@@ -448,6 +448,7 @@ move(0);
 layout();
 document.body.classList.remove('loading');
 timer = setTimeout(() => play(0), 700);
-window.glow = glow; // to try things in the console: glow.set({ glow: 0.2 })
+window.glow = glow;
+window.end = end; // to try things in the console: glow.set({ glow: 0.2 })
 // The other stops get ready while the first one plays
 for (const one of scenes.slice(1)) { await arrive(FONTS[one.look.font][1], one.text); await new Promise((done) => setTimeout(done, 60)); }

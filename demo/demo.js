@@ -103,13 +103,12 @@ function wear() {
 }
 const credit = () => { $('note').textContent = phone.matches ? '@editbymmh' : 'Original effect: @editbymmh'; };
 function marks() { [...$('nav').children].forEach((b, j) => (j === scene ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); }
-/** Everything around the picture follows it: the ruler, the counter and the light in the room. */
+/** Everything around the picture follows it: the ruler and the counter. */
 function place() {
   const frame = Math.round((head - scene) * (FRAMES - 1)) + 1;
   $('scrub').value = head * FRAMES;
   $('scrub').setAttribute('aria-valuetext', `${scenes[scene].text}, frame ${frame} of ${FRAMES}`);
   $('frame').textContent = `Frame ${frame} of ${FRAMES}`;
-  light();
   drawRuler();
 }
 /** Draw any place on the ruler. */
@@ -242,24 +241,8 @@ function links() {
   marks();
 }
 
-/* ---- The light in the room: it stands under the picture where the wave is ---- */
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const PAPER = [239, 241, 242];
-const css = (color, alpha = 1) => `rgb(${color.join(' ')} / ${alpha})`;
-function light() {
-  const { palette } = glow.get();
-  const strong = rgb((palette[2] ?? palette[1])[1]);
-  const { x, amount } = glow.light();
-  const at = full ? x * 100 : ((box.x + x * box.width) / innerWidth) * 100;
-  const y = full ? 50 : ((box.y + box.height * 0.6) / innerHeight) * 100;
-  const wave = css(mix(PAPER, strong, 0.62), (amount * 0.95).toFixed(3));
-  $('room').style.background = `radial-gradient(58vmax 46vmax at ${at.toFixed(2)}% ${y.toFixed(1)}%, ${wave}, ${css(PAPER, 0)}), linear-gradient(${css(PAPER)} 45%, ${css(mix(PAPER, strong, 0.24))})`;
-}
-
 /* ---- Layout: the picture is framed on the page, or fills the screen ---- */
-let full = true; // like a page: the colours go from edge to edge
-let box = { x: 0, y: 0, width: innerWidth, height: innerHeight };
+let full = false; // opens small, like the depth transition demo. A click on the picture makes it large
 function layout() {
   const [w, h, tall] = [innerWidth, innerHeight, $('film').offsetHeight]; // on a phone the framed picture is not as tall as the screen
   const small = phone.matches;
@@ -272,7 +255,6 @@ function layout() {
   const [fw, fh] = [w * k, tall * k];
   const x = (w - right - fw) / 2;
   const y = top + Math.max(0, (room - fh) / 2);
-  box = { x, y, width: fw, height: fh };
   const s = document.documentElement.style;
   s.setProperty('--x', full ? '0px' : `${x}px`);
   s.setProperty('--y', full ? '0px' : `${y}px`);
@@ -281,7 +263,6 @@ function layout() {
   s.setProperty('--rw', `${rw}px`);
   s.setProperty('--rx', `${(w - right - rw) / 2}px`);
   s.setProperty('--ry', `${full ? h - foot - 74 : y + fh + 12}px`);
-  light();
 }
 function screen(on) {
   full = on;

@@ -20,7 +20,8 @@ Use it for a headline, a loading screen or a short statement. Do **not** use it 
 2. Give the canvas, or the element around `GlowText`, a height. The words fit themselves into that box.
 3. Set `color` and `background`. The defaults are white on black. On a light page use `background: 'transparent', color: '#000000'`.
 4. Set `blur` and `feather` for the length of the text (table below).
-5. Check the list at the end of this file.
+5. Do not write code for the pointer: after `play()` the light follows it by itself. `follow: false` turns that off.
+6. Check the list at the end of this file.
 
 ## Length of the text
 
@@ -41,7 +42,7 @@ class TextGlow {
   play(o?: { from?: number; to?: number; speed?: number; onFrame?: (seconds: number) => void }): Promise<boolean>;
   render(seconds?: number): void;                                  // one moment, for scroll or a slider
   stop(): void;
-  set(options: Omit<Options, 'maxRatio'>): void;                   // draws the same moment again
+  set(options: Omit<Options, 'maxRatio' | 'follow'>): void;        // draws the same moment again
   get(): Settings & Lettering;
   light(seconds?: number): { x: number; amount: number };          // where the light is, 0 to 1
   paint(): void;                                                   // only the last layer: after a backdrop moved
@@ -64,6 +65,7 @@ interface Options {
     | { fragment: string; uniforms?: Record<string, readonly number[]>; scale?: number } | null;
   ambient?: number; lit?: number; grain?: number;     // only with a backdrop
   maxRatio?: number;                 // constructor only
+  follow?: boolean | HTMLElement;    // true: after play() the light follows the pointer over the canvas by itself. An element: over that element. Constructor only
 }
 const DEFAULTS: Settings;
 const PALETTES: Record<'original' | 'ember' | 'violet' | 'aurora' | 'rose' | 'sea' | 'gold' | 'mono', Stop[]>;

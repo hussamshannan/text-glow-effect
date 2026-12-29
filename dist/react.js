@@ -2,7 +2,7 @@
 import { createElement, forwardRef, useEffect, useRef } from 'react';
 import { TextGlow } from './index.js';
 /** Words written by light. The ref is the engine once the page has loaded, or null where WebGL2 is missing. */
-export const GlowText = forwardRef(function GlowText({ when = 'visible', className, boxStyle, onDone, ...options }, ref) {
+export const GlowText = forwardRef(function GlowText({ when = 'visible', className, boxStyle, onDone, follow, ...options }, ref) {
     const box = useRef(null);
     const engine = useRef(null);
     const latest = useRef({ options, onDone, ref });
@@ -14,7 +14,7 @@ export const GlowText = forwardRef(function GlowText({ when = 'visible', classNa
         place.replaceChildren(canvas);
         let glow;
         try {
-            glow = new TextGlow(canvas, latest.current.options);
+            glow = new TextGlow(canvas, { ...latest.current.options, follow });
         }
         catch {
             place.textContent = latest.current.options.text;
@@ -46,7 +46,7 @@ export const GlowText = forwardRef(function GlowText({ when = 'visible', classNa
             watcher.observe(place);
         }
         return () => { watcher?.disconnect(); give(null); glow.dispose(); canvas.remove(); };
-    }, [when]);
+    }, [when, follow]);
     const { backdrop, maxRatio, ...plain } = options;
     const key = JSON.stringify(plain);
     const first = useRef(key);

@@ -57,6 +57,8 @@ export interface Options extends Partial<Settings>, Partial<Lettering> {
   direction?: 'auto' | 'ltr' | 'rtl';
   /** Most device pixels per CSS pixel. */
   maxRatio?: number;
+  /** Once light has written the words, it is where the pointer is, and the words stay. An element makes that the area to move in. */
+  follow?: boolean | HTMLElement;
 }
 export const DEFAULTS: Readonly<Settings> = {
   seconds: REFERENCE.wordsSeconds, feather: REFERENCE.feather, blur: REFERENCE.blur, glow: 0.06, radius: 1000, key: 0.1,
@@ -111,8 +113,13 @@ export class TextGlow {
   private loop = 0;
   private finish: ((done: boolean) => void) | null = null;
 
+  private until = 0; // the end of the last play()
+  private rate = 1;
+  private heard: ((seconds: number) => void) | undefined;
+  private kept: number | null = null; // how far the words are written, while the light is somewhere else
+  private readonly ears = new AbortController();
   constructor(canvas: HTMLCanvasElement, options: Options = {}) {
-    const { direction = 'auto', maxRatio = 2, backdrop = null, ...rest } = options;
+    const { direction = 'auto', maxRatio = 2, backdrop = null, follow = true, ...rest } = options;
     this.canvas = canvas;
     this.direction = direction; this.maxRatio = maxRatio; this.backdrop = backdrop;
     this.settings = { ...DEFAULTS };
@@ -129,18 +136,19 @@ export class TextGlow {
     // The canvas can get its size later, for example when the stylesheet arrives after the script
     this.watcher = new ResizeObserver(() => { const { clientWidth: a, clientHeight: b } = canvas; if (a && b && (a !== this.shown[0] || b !== this.shown[1])) this.resize(); });
     this.watcher.observe(canvas);
+    if (follow) this.lead(follow === true ? canvas : follow);
   }
 
   get(): Settings & Lettering { return { ...this.settings, ...this.letters }; }
   /** Change settings, words, font or backdrop. Draws the same moment again. */
-  set(options: Omit<Options, 'maxRatio'>): void {
+  set(options: Omit<Options, 'maxRatio' | 'follow'>): void {
     const { direction, backdrop, ...rest } = options;
     const before = JSON.stringify([this.letters, this.direction, this.settings.fit, this.settings.radius, this.settings.blur]);
     const { font, weight, style, text } = this.letters;
     this.assign(rest);
     if (direction) this.direction = direction;
     if (backdrop !== undefined) { this.backdrop = backdrop; this.hang(); }
-    if (before !== JSON.stringify([this.letters, this.direction, this.settings.fit, this.settings.radius, this.settings.blur])) this.resize(); else this.render();
+    if (before !== JSON.stringify([this.letters, this.direction, this.settings.fit, this.settings.radius, this.settings.blur])) this.resize(); else this.draw();
     const now = this.letters;
     if (now.font !== font || now.weight !== weight || now.style !== style || now.text !== text) this.fetchFont();
   }
@@ -162,6 +170,7 @@ export class TextGlow {
   play({ from = 0, to = this.settings.seconds, speed = 1, onFrame }: { from?: number; to?: number; speed?: number; onFrame?: (time: number) => void } = {}): Promise<boolean> {
     this.stop();
     this.running = true;
+    this.until = to; this.rate = speed; this.heard = onFrame;
     return new Promise((resolve) => {
       this.finish = resolve;
       let at = from;
@@ -169,16 +178,70 @@ export class TextGlow {
       const step = (now: number) => {
         at = Math.min(to, at + (last ? Math.min(now - last, 100) / 1000 : 0) * speed);
         last = now;
-        this.render(at);
+        this.draw(at);
         onFrame?.(at);
         if (at < to) { this.loop = requestAnimationFrame(step); return; }
-        this.running = false; this.finish = null; resolve(true);
+        this.complete();
       };
       this.loop = requestAnimationFrame(step);
     });
   }
-  stop(): void { cancelAnimationFrame(this.loop); this.running = false; const f = this.finish; this.finish = null; f?.(false); }
-  dispose(): void { this.stop(); cancelAnimationFrame(this.again); this.watcher.disconnect(); this.free(); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  stop(): void { cancelAnimationFrame(this.loop); this.kept = null; this.until = 0; this.running = false; const f = this.finish; this.finish = null; f?.(false); }
+  dispose(): void { this.stop(); this.ears.abort(); cancelAnimationFrame(this.again); this.watcher.disconnect(); this.free(); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  private complete(): void { this.running = false; const f = this.finish; this.finish = null; f?.(true); }
+
+  /**
+   * The light follows the pointer over `area`. Words that are still being written go on by themselves. It starts with
+   * play(), and ends with stop() or render(): then the moment on screen is yours again.
+   */
+  private lead(area: HTMLElement): void {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const on = { signal: this.ears.signal };
+    let at = 0; // both are places across the canvas, 0 to 1
+    let to = 0;
+    let gone = false;
+    let drawn = -1;
+    area.addEventListener('pointermove', (event) => {
+      if (!this.until || calm.matches) return;
+      const box = this.canvas.getBoundingClientRect();
+      to = (event.clientX - box.left) / box.width;
+      gone = false;
+      if (this.kept !== null) return;
+      cancelAnimationFrame(this.loop);
+      at = this.running ? this.light().x : to;
+      this.kept = this.running ? this.time : this.until;
+      let last = 0;
+      const step = (now: number) => {
+        const passed = last ? Math.min(now - last, 100) / 1000 : 0;
+        last = now;
+        if (this.running) {
+          this.kept = Math.min(this.until, this.kept! + passed * this.rate);
+          this.heard?.(this.kept);
+          if (this.kept >= this.until) this.complete();
+          if (this.kept === null) return; // whoever heard that has started something else
+        }
+        if (gone) { // from where the pointer left it, the light goes on to the end
+          this.draw(Math.min(this.until, this.time + passed));
+          at = this.light().x;
+          if (this.time >= this.until && !this.running) { this.kept = null; this.draw(); return; }
+        } else {
+          const next = Math.abs(to - at) < 0.0003 ? to : at + (to - at) * (1 - Math.exp(-passed * 30));
+          if (next !== at || this.running || this.time !== drawn) { at = next; this.draw(drawn = this.when(at)); }
+        }
+        this.loop = requestAnimationFrame(step);
+      };
+      this.loop = requestAnimationFrame(step);
+    }, on);
+    for (const leave of ['pointerleave', 'pointercancel'] as const) area.addEventListener(leave, () => { gone = true; }, on);
+  }
+  /** The moment in which the light is at this place across the canvas. */
+  private when(x: number): number {
+    const back = this.space[0] < 0; // from right to left
+    let from = 0;
+    let till = this.until;
+    for (let i = 0; i < 24; i++) { const middle = (from + till) / 2; if (this.light(middle).x < x !== back) from = middle; else till = middle; }
+    return (from + till) / 2;
+  }
 
   /** Where the light is now: x from 0 to 1 across the canvas, and how much of it is on the words. */
   light(time = this.time): { x: number; amount: number } {
@@ -225,11 +288,12 @@ export class TextGlow {
     const levels = Math.max(2, Math.min(9, Math.ceil(Math.log2(Math.max(20, this.settings.radius) / 8))));
     const chain = Array.from({ length: levels }, (_, i): [Target, Target] => { const a = Math.max(2, w / unit / 2 ** i), b = Math.max(2, h / unit / 2 ** i); return [make(a, b), make(a, b)]; });
     this.buffers = { band: make(w, h), across: make(w, h), soft: make(w, h), color: make(w, h), own: this.hasOwn ? [make(w, h), make(w, h), make(w, h)] : null, chain };
-    this.render();
+    this.draw();
   }
 
-  /** Draw one moment, in seconds. */
-  render(time = this.time): void {
+  /** Draw one moment, in seconds. Without a time it draws the same moment again. */
+  render(time?: number): void { if (time !== undefined && (this.kept !== null || !this.running)) this.stop(); this.draw(time); }
+  private draw(time = this.time): void {
     if (this.gl.isContextLost()) return;
     this.time = time;
     const { seconds, feather, blur, glow, radius, key, palette } = this.settings;
@@ -275,7 +339,7 @@ export class TextGlow {
     if (backdrop && isShade(backdrop) && shade) this.pass(shade.program, shade.to, (p) => { p.num('resolution', shade.to.width, shade.to.height); for (const [name, value] of Object.entries(backdrop.uniforms ?? {})) p.num(name, ...value); });
     const clear = background === 'transparent';
     this.pass('final', null, (p) => {
-      p.num('space', ...this.space); p.list('quad', 2, corners('words', time, seconds, this.ink)); p.num('feather', feather);
+      p.num('space', ...this.space); p.list('quad', 2, corners('words', this.kept ?? time, seconds, this.ink)); p.num('feather', feather);
       p.tex('words', image); p.tex('color', this.buffers.color.texture); p.tex('glow', lamp.texture);
       const { own } = this.buffers;
       p.tex('own', own ? this.own! : image); p.tex('ownSoft', own ? own[2].texture : image); p.num('has', own ? 1 : 0);

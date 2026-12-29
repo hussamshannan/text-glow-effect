@@ -58,6 +58,8 @@ export interface Options extends Partial<Settings>, Partial<Lettering> {
     direction?: 'auto' | 'ltr' | 'rtl';
     /** Most device pixels per CSS pixel. */
     maxRatio?: number;
+    /** Once light has written the words, it is where the pointer is, and the words stay. An element makes that the area to move in. */
+    follow?: boolean | HTMLElement;
 }
 export declare const DEFAULTS: Readonly<Settings>;
 export declare class TextGlow {
@@ -93,10 +95,15 @@ export declare class TextGlow {
     private area;
     private loop;
     private finish;
+    private until;
+    private rate;
+    private heard;
+    private kept;
+    private readonly ears;
     constructor(canvas: HTMLCanvasElement, options?: Options);
     get(): Settings & Lettering;
     /** Change settings, words, font or backdrop. Draws the same moment again. */
-    set(options: Omit<Options, 'maxRatio'>): void;
+    set(options: Omit<Options, 'maxRatio' | 'follow'>): void;
     private assign;
     /** A web font can arrive later than the first frame. Then the words are drawn again. */
     private fetchFont;
@@ -109,6 +116,14 @@ export declare class TextGlow {
     }): Promise<boolean>;
     stop(): void;
     dispose(): void;
+    private complete;
+    /**
+     * The light follows the pointer over `area`. Words that are still being written go on by themselves. It starts with
+     * play(), and ends with stop() or render(): then the moment on screen is yours again.
+     */
+    private lead;
+    /** The moment in which the light is at this place across the canvas. */
+    private when;
     /** Where the light is now: x from 0 to 1 across the canvas, and how much of it is on the words. */
     light(time?: number): {
         x: number;
@@ -118,8 +133,9 @@ export declare class TextGlow {
     private hang;
     /** Fit the canvas again: call it when its size changes. */
     resize(): void;
-    /** Draw one moment, in seconds. */
+    /** Draw one moment, in seconds. Without a time it draws the same moment again. */
     render(time?: number): void;
+    private draw;
     /** Draw only the last layer again: enough when nothing but the backdrop has moved. */
     paint(): void;
     /** Set the words the way After Effects does: no kerning, and the tracking of the original after every letter. */

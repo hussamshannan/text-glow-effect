@@ -44,7 +44,7 @@ export function ending({ start }) {
       const canvas = document.createElement('canvas');
       canvas.style.setProperty('--line', i - (all.length - 1));
       name.append(canvas);
-      const glow = new TextGlow(canvas, { ...LOOK, ...words, maxRatio: 1.5 });
+      const glow = new TextGlow(canvas, { ...LOOK, ...words, maxRatio: 1.5, follow: false });
       return { canvas, glow, end: 0 };
     });
   }

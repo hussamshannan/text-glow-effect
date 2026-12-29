@@ -74,7 +74,7 @@ const outfit = (one) => ({
 });
 
 let glow;
-try { glow = new TextGlow($('stage'), outfit(scenes[0])); } catch (error) {
+try { glow = new TextGlow($('stage'), { ...outfit(scenes[0]), follow: false }); } catch (error) {
   document.body.classList.remove('loading');
   $('note').textContent = 'This effect needs WebGL2, and this browser does not have it.';
   throw error;

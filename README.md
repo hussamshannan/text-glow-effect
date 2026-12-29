@@ -9,6 +9,7 @@ A soft band of light runs through the letters. Inside it they blur and glow, and
 - No runtime dependencies: just WebGL 2 and about 11 kB of JavaScript, gzipped
 - Any font you load, and any language. The light runs from right to left for Arabic and Hebrew
 - Emoji keep their own colours, and glow in them
+- The light follows the pointer across the finished words, by itself
 - A plain or see-through background, a picture, a video, or your own shader behind the words
 - Colours, speed, softness and glow are settings you can change at any time
 
@@ -56,6 +57,8 @@ const glow = new TextGlow(document.querySelector<HTMLCanvasElement>('#words')!, 
 
 await glow.play(); // true when the words are complete
 ```
+
+When the words are written, the light follows the pointer across them, exactly where it is. You do not have to write anything for that, and `follow: false` turns it off.
 
 The words fit themselves into the canvas, so its size in CSS is the size of the text. The default is white on black, like the original: here they are black on your page.
 
@@ -105,7 +108,9 @@ Pass these to the constructor, to `glow.set({ … })` at any time, or as props i
 | `backdrop` | `null` | An image, canvas, video or shader behind the words |
 | `ambient`, `lit`, `grain` | `1`, `0`, `0` | With a backdrop: its brightness, how much the light falls on it, and film grain |
 
-`maxRatio` (default 2) is the most device pixels per CSS pixel. It is for the constructor only.
+`follow` (default `true`) lets the light follow the pointer after `play()`, with the mouse or a finger, in both directions of writing. Give it an element, `follow: document.body`, to follow the pointer over a bigger area, or when your canvas has `pointer-events: none`. With "reduce motion" on, it stays off. `stop()` and `render(seconds)` end it until the next `play()`.
+
+`maxRatio` (default 2) is the most device pixels per CSS pixel. These two are for the constructor only.
 
 **Short words.** The numbers of the original were made for 16 letters. One short word is drawn much larger, so its light needs to be tighter. For about five letters use `blur: 9, feather: 85`, for about ten `blur: 14, feather: 135`.
 

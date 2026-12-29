@@ -15,7 +15,7 @@ export interface GlowTextProps extends Options {
 }
 
 /** Words written by light. The ref is the engine once the page has loaded, or null where WebGL2 is missing. */
-export const GlowText = forwardRef<TextGlow | null, GlowTextProps>(function GlowText({ when = 'visible', className, boxStyle, onDone, ...options }, ref) {
+export const GlowText = forwardRef<TextGlow | null, GlowTextProps>(function GlowText({ when = 'visible', className, boxStyle, onDone, follow, ...options }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const engine = useRef<TextGlow | null>(null);
   const latest = useRef({ options, onDone, ref });
@@ -27,7 +27,7 @@ export const GlowText = forwardRef<TextGlow | null, GlowTextProps>(function Glow
     canvas.style.cssText = 'display:block;width:100%;height:100%';
     place.replaceChildren(canvas);
     let glow: TextGlow;
-    try { glow = new TextGlow(canvas, latest.current.options); } catch { place.textContent = latest.current.options.text; return; }
+    try { glow = new TextGlow(canvas, { ...latest.current.options, follow }); } catch { place.textContent = latest.current.options.text; return; }
     const give = (to: TextGlow | null) => { engine.current = to; const { ref } = latest.current; if (typeof ref === 'function') ref(to); else if (ref) ref.current = to; };
     give(glow);
     const end = () => glow.render(glow.get().seconds);
@@ -42,7 +42,7 @@ export const GlowText = forwardRef<TextGlow | null, GlowTextProps>(function Glow
       watcher.observe(place);
     }
     return () => { watcher?.disconnect(); give(null); glow.dispose(); canvas.remove(); };
-  }, [when]);
+  }, [when, follow]);
 
   const { backdrop, maxRatio, ...plain } = options;
   const key = JSON.stringify(plain);
